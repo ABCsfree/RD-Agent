@@ -1,6 +1,8 @@
+import os
+
 import qlib
 
-qlib.init(provider_uri="~/.qlib/qlib_data/cn_data")
+qlib.init(provider_uri=os.environ.get("QLIB_PROVIDER_URI", "~/.qlib/qlib_data/cn_data"))
 
 from qlib.data import D
 

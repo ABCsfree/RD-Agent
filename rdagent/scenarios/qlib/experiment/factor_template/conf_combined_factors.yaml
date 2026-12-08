@@ -1,5 +1,5 @@
 qlib_init:
-    provider_uri: "~/.qlib/qlib_data/cn_data_full"
+    provider_uri: '{{ QLIB_PROVIDER_URI | default("~/.qlib/qlib_data/cn_data", true) }}'
     region: cn
 
 market: &market csi300

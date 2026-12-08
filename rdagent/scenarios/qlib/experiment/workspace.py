@@ -29,7 +29,7 @@ class QlibFBWorkspace(FBWorkspace):
         execute_qlib_log = qtde.check_output(
             local_path=str(self.workspace_path),
             entry=f"qrun {qlib_config_name}",
-            env=run_env,
+            env={"QLIB_PROVIDER_URI": qtde.qlib_provider_uri(), **run_env},
         )
         logger.log_object(execute_qlib_log, tag="Qlib_execute_log")
 

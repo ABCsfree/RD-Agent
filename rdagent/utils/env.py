@@ -63,6 +63,7 @@ from rdagent.oai.llm_utils import md5_hash
 from rdagent.utils import filter_redundant_text
 from rdagent.utils.agent.tpl import T
 from rdagent.utils.fmt import shrink_text
+from rdagent.utils.qlib_data import provider_uri
 from rdagent.utils.workflow import wait_retry
 
 CacheKeyFunc = Callable[[str | Path], list[list[str]]]
@@ -853,6 +854,9 @@ class QlibCondaConf(CondaConf):
 
 
 class QlibCondaEnv(LocalEnv[QlibCondaConf]):
+    def qlib_provider_uri(self) -> str:
+        return provider_uri(Path.home() / ".qlib")
+
     def prepare(self) -> None:
         """Prepare the conda environment if not already created."""
         try:
@@ -1547,15 +1551,19 @@ class QTDockerEnv(DockerEnv):
     def __init__(self, conf: DockerConf = QlibDockerConf()):
         super().__init__(conf)
 
+    def qlib_provider_uri(self) -> str:
+        return provider_uri(Path(next(iter(self.conf.extra_volumes))))
+
     def prepare(self, *args, **kwargs) -> None:  # type: ignore[no-untyped-def]
         """
         Download image & data if it doesn't exist
         """
         super().prepare()
-        qlib_data_path = next(iter(self.conf.extra_volumes.keys()))
-        if not (Path(qlib_data_path) / "qlib_data" / "cn_data").exists():
+        qlib_home = Path(next(iter(self.conf.extra_volumes)))
+        uri = self.qlib_provider_uri()
+        if not (qlib_home / Path(uri).relative_to("~/.qlib")).is_dir():
             logger.info("We are downloading!")
-            cmd = "python -m qlib.run.get_data qlib_data --target_dir ~/.qlib/qlib_data/cn_data --region cn --interval 1d --delete_old False"
+            cmd = f"python -m qlib.run.get_data qlib_data --target_dir {uri} --region cn --interval 1d --delete_old False"
             self.check_output(entry=cmd)
         else:
             logger.info("Data already exists. Download skipped.")

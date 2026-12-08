@@ -97,7 +97,7 @@ cp deploy/run.sh ./run.sh && chmod +x run.sh
 
 ### 4. 准备 Qlib A 股数据（关键且官方文档没写全的一步）
 
-`fin_factor` 需要 `~/.qlib/qlib_data/cn_data`（约 520MB）。两个坑：
+`fin_factor` 默认需要 `~/.qlib/qlib_data/cn_data`（约 520MB）。已有自建 `cn_data_full` 的机器优先使用该目录生成因子数据和执行回测。
 - RD-Agent 的**自动下载命令是坏的**（`python -m qlib.run.get_data` 在 pyqlib 0.9.7 里不存在，失败被静默吞掉，之后回测报 `does not contain data for day`）；
 - **pyqlib 只发布 cp38-cp312 的 wheel**，Python 3.13/3.14 装不上。
 
